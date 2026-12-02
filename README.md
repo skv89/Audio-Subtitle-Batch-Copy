@@ -1,176 +1,31 @@
 # Audio and Subtitle Batch Copy
 
-Audio and Subtitle Batch Copy is a Windows desktop app for copying every audio
-and/or subtitle track from source media into paired destination videos. Video is
-never re-encoded: FFmpeg is always invoked with direct stream copy.
+Copy audio and subtitles from one set of files into another, one pair per row. Keep the destination video, choose which tracks should start by default, and process the whole batch. Audio is copied unchanged by default; video is never re-encoded.
 
-![Audio and Subtitle Batch Copy](docs/screenshot.png)
+I’m a longtime fan and user of [MKVToolNix](https://mkvtoolnix.download/). When I wanted to put the original language tracks and captions back into a whole season of restored videos, I wanted something simpler and more efficient to use. For this particular job, I find Batch Copy more streamlined and intuitive: the source and destination sit side by side, each row has its own audio and subtitle settings, and one button processes them all.
 
-## Download
+![Batch Copy with three episodes paired and their default tracks visible](docs/batch-copy.png)
 
-Download the current portable Windows package from the
-[GitHub Releases page](https://github.com/skv89/Audio-Subtitle-Batch-Copy/releases/latest).
+## Download and run
 
-Version 1.2.4 Windows ZIP SHA-256:
+[Download v1.3.0 for Windows x64](https://github.com/skv89/Audio-Subtitle-Batch-Copy/releases/download/v1.3.0/Audio-Subtitle-Batch-Copy-v1.3.0-Windows-x64.zip). Extract the **entire ZIP** into a writable folder and open **Audio and Subtitle Batch Copy.exe**. FFmpeg and ffprobe 9.1 are included. No installer, system FFmpeg, or Python installation is required.
 
-`c8f0301da94685176cd15088c4b785f87183f21912f846f219c55a0a2c71357a`
+**Upgrading?** Extract to a new folder. Keep the previous copy until you’ve tried the new one. If your old app folder has a `data/` folder, copy it to bring your preferences and logs across. The published v1.2.4 kept logs in Windows’ local application-data folder; those stay in place, and you don’t need to copy anything from v1.2.4. Don’t copy an old `runtime/` over the new one.
 
-## Quick start (portable Windows build)
+Looking for the previously published source? The [v1.2.4 tag](https://github.com/skv89/Audio-Subtitle-Batch-Copy/tree/v1.2.4) is unchanged. For the current Windows application, use the portable download above.
 
-1. Extract the entire release ZIP. Do not run the EXE from inside the ZIP.
-2. Open **Audio and Subtitle Batch Copy.exe**.
-3. Drag source video/audio files into the Source column and destination videos
-   into the Destination column. You can also use **Add files** or **Add folder**.
-4. Confirm each visible row is the intended source/destination pair. Drag a
-   filename up or down within its own column to adjust a manual pairing.
-5. Choose the default output audio and subtitle tracks. Every menu choice says
-   **Source -** or **Destination -**. Destination tracks appear after the
-   matching **Keep destination…** box is enabled. Choose **No default subtitle**
-   if subtitles should not start automatically.
-6. Adjust the four per-row checkboxes if needed, then click **Process batch**.
+## Your first batch
 
-Leave **Reliable MPC-HC/LAV audio defaults** unchecked for normal use. This
-preserves MP4/MOV and works with players such as VLC and Windows Media Player
-that honor the file's default track. Check it only if you need the optional MKV
-workaround for MPC-HC/LAV and affected tracks share one language tag.
+1. Add the files containing the tracks you want on the **Source** side. Add the videos that should receive them on the **Destination** side. A batch can contain up to 120 pairs. Check each pair; drag filenames within their column to rearrange them.
+2. For each row, choose whether to copy source audio, subtitles, or both. You can keep destination tracks too. Pick the default audio and subtitle tracks, or choose **No default subtitle**.
+3. Leave **Container** on **Match destination**, or select **MKV**, **MP4**, or **MOV**. Click **Process batch**. Review any compatibility choices before the app writes the batch outputs.
 
-**Use a fresh filename if an output already exists** separately keeps older
-outputs instead of replacing them and can avoid pathname-based player history.
+**What if an audio track won’t fit?** For example, a row may contain both AAC and WavPack audio. For MP4, you can convert just the WavPack track to AAC-LC and keep the original AAC, or choose MKV to preserve both when the selected tracks fit. Each affected row needs your choice. AAC-LC is lossy; the app never converts compatible audio to match. A file that fits a container may still use a codec your player cannot decode.
 
-The table accepts up to 120 source files and 120 destination files. All four
-columns use one vertical scrollbar.
+![Compatibility review showing one row set to MP4 with AAC-LC and a second row set to MKV with the original WavPack audio](docs/track-choices.png)
 
-## Sorting and pairing
+**What about subtitles?** For a SubRip (SRT) track going into MP4, approve conversion to MP4 timed text or use MKV to preserve the original subtitle. If the row needs both audio and subtitle changes, you see both before approving. Compatible subtitles don’t need conversion. Styled text can lose formatting; image-based subtitles such as PGS aren’t turned into text.
 
-Click Source or Destination to toggle natural name sorting on that side. The two
-sides sort independently so alphabetically named batches can be aligned. A
-source's copy settings and preferred source tracks stay with that source; a
-destination's keep settings stay with that destination. A combined default
-choice is remembered for its exact source/destination pair. After sorting, the
-files visible in row N are the files that will be paired for row N.
+**Existing files:** With the default `_copied_audio` suffix, earlier outputs stay in place. Another run creates `Episode 01_copied_audio (2).mp4`, then `(3)`. The only intentional in-place option is to clear the suffix and target the original destination path; the app asks before replacing that video.
 
-You can also drag a Source or Destination filename vertically within its own
-column. Manual movement changes only that side's order and retains all settings
-attached to the moved file. Drops into the other side or into the track columns
-are rejected.
-
-## Per-row controls
-
-- **Copy audio tracks** — copy all source audio tracks (default: on).
-- **Copy subtitle tracks** — copy all source subtitle tracks (default: on).
-- **Keep destination audio tracks** — retain destination audio while adding
-  source audio (default: off).
-- **Keep destination subtitle tracks** — retain destination subtitles while
-  adding source subtitles (default: off).
-
-The menus list every track that will exist in the output and prefix it with
-**Source -** or **Destination -**. This keeps equal track names unambiguous. The
-selected track becomes the sole default for that stream type. **No default
-subtitle** clears the default flag from all output subtitle tracks. Existing
-non-default disposition flags, such as forced subtitles, are retained when the
-output container supports them. For broader player compatibility, a selected
-default track is also placed first among output tracks of its type; all other
-tracks retain their relative order.
-
-When **Process batch** is clicked, the app reads each visibly displayed menu
-choice again before planning FFmpeg. The batch log records the captured default
-audio and subtitle choices for every row before processing starts.
-
-## Output behavior and safety
-
-- Default folder: beside each destination.
-- Default suffix: `_copied_audio`.
-- You may choose one alternate output folder, change the suffix, or leave it
-  blank.
-- **Open output folder** opens the chosen one-folder destination. In the default
-  per-destination mode, select a row to open that destination's folder; with no
-  selection, the first available destination folder is used.
-- A blank suffix beside the destination means replacing that destination. The
-  app warns first and offers **Apply this choice to all**.
-- **Use a fresh filename if an output already exists** is on by default. For a
-  non-destination collision, the prior output is kept and the new output gets a
-  batch-unique `~fresh-…` identity. Turn this option off to use the existing
-  Replace/Skip dialog instead. A blank-suffix destination overwrite is never
-  silently renamed.
-- **Reliable MPC-HC/LAV audio defaults** is off by default. LAV 0.80 can ignore
-  MP4/MOV audio default flags when several tracks share one language tag and
-  then choose a different track using its quality preference. Check this option
-  to plan affected rows directly as MKV, where the selected default flag is
-  recognized. The batch log states exactly when this compatibility path is used.
-- Every output is written to a unique temporary file, independently probed, and
-  only then atomically installed. An existing output is not destroyed by a
-  failed FFmpeg operation.
-- MP4/MOV-family outputs receive an additional box-level check: the selected
-  audio track must be the only audio `tkhd` track marked Enabled. The batch log
-  records the verified output ordinals and this track-header result.
-- Except for the explicit MPC-HC/LAV compatibility case above, the destination
-  container is tried first. If it cannot mux the selected codecs without
-  conversion, the app removes the failed partial attempt and retries once as
-  Matroska (`.mkv`). It never transcodes as a fallback.
-- A locked destination cannot be replaced. If direct copy and verification
-  finish but Windows refuses the final replacement, the log gives the exact
-  completed recovery-file path.
-
-## FFmpeg and logs
-
-The portable release ships with and requires the FFmpeg 9.x tool pair. Version
-1.2.4 is release-tested against FFmpeg **9.0** specifically. The app refuses to
-silently use an older PATH installation.
-
-The Git repository intentionally does not store the large FFmpeg executables.
-For source use, either put FFmpeg 9.x `ffmpeg.exe` and `ffprobe.exe` under
-`tools\ffmpeg\bin`, or make the matching pair available on `PATH`. The portable
-release already includes the audited FFmpeg 9.0 pair and its license materials.
-
-Persistent batch logs are written under:
-
-`%LOCALAPPDATA%\AudioSubtitleBatchCopy\Audio and Subtitle Batch Copy\logs`
-
-## Limitations
-
-- Direct stream copy cannot make every codec combination valid in every
-  container. MKV is the broadest practical fallback, but an unusual codec or
-  malformed stream can still fail; the exact FFmpeg diagnostic is retained.
-  If an affected compatibility row contains a codec that MKV cannot accept by
-  direct copy, the app fails safely rather than re-encoding or silently making
-  an MP4 with a default known to be unreliable in MPC-HC/LAV.
-- The portable EXE is not code-signed, so Windows SmartScreen may show an
-  unrecognized-publisher warning on another computer.
-- Folder addition reads supported media files in the selected folder only; it
-  does not recurse into subfolders.
-
-## Development
-
-The source project uses Python 3.13, PySide6 6.11.1, pytest, Ruff, mypy, and
-PyInstaller. From this directory:
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m ruff check src tests scripts
-.\.venv\Scripts\python.exe -m mypy src
-```
-
-The complete local test suite expects FFmpeg 9.0. If that tool pair is not yet
-available, run the non-integration tests with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -m "not integration"
-```
-
-To make a portable Windows build:
-
-1. Place `ffmpeg.exe` and `ffprobe.exe` under `tools\ffmpeg\bin`.
-2. Create the icon once with `scripts\create_icon.py` if the checked-in icon
-   assets need to be regenerated.
-3. Run `scripts\build_release.ps1`.
-
-The build script locates Python and PyInstaller license files from the active
-virtual environment; it contains no machine-specific paths.
-
-## License
-
-The application source is released under the MIT License. FFmpeg, Qt/PySide,
-PyInstaller, Python, and Liberation Fonts remain under their respective
-licenses. See `THIRD_PARTY_NOTICES.txt` and the included license files.
+**Editing:** Click a row number and press **Delete** to remove the row, or click a source or destination cell and press **Delete** to clear only that side. **Insert** adds a row. **Ctrl+Z / Ctrl+Y** undo and redo table edits, not completed file operations. The half-light/half-dark icon beside Minimize switches themes.
